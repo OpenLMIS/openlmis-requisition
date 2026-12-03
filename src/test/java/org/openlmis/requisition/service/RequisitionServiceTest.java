@@ -113,6 +113,9 @@ import org.openlmis.requisition.dto.OrderLineItemDto;
 import org.openlmis.requisition.dto.OrderableDto;
 import org.openlmis.requisition.dto.ProcessingPeriodDto;
 import org.openlmis.requisition.dto.ProgramDto;
+import org.openlmis.requisition.dto.ProofOfDeliveryDto;
+import org.openlmis.requisition.dto.ProofOfDeliveryLineItemDto;
+import org.openlmis.requisition.dto.ProofOfDeliveryStatus;
 import org.openlmis.requisition.dto.ReasonCategory;
 import org.openlmis.requisition.dto.ReasonType;
 import org.openlmis.requisition.dto.RejectionDto;
@@ -158,6 +161,7 @@ import org.openlmis.requisition.testutils.BasicRequisitionDtoDataBuilder;
 import org.openlmis.requisition.testutils.DtoGenerator;
 import org.openlmis.requisition.testutils.FacilityDtoDataBuilder;
 import org.openlmis.requisition.testutils.IdealStockAmountDtoDataBuilder;
+import org.openlmis.requisition.testutils.ObjectReferenceDtoDataBuilder;
 import org.openlmis.requisition.testutils.OrderDtoDataBuilder;
 import org.openlmis.requisition.testutils.OrderableDtoDataBuilder;
 import org.openlmis.requisition.testutils.ProcessingPeriodDtoDataBuilder;
@@ -908,6 +912,46 @@ public class RequisitionServiceTest {
     RequisitionLineItem requisitionLineItem = initiatedRequisition.getRequisitionLineItems().get(0);
     assertEquals(Integer.valueOf(ADJUSTED_CONSUMPTION),
         requisitionLineItem.getPreviousAdjustedConsumptions().get(0));
+  }
+
+  @Test
+  public void shouldNotSetTotalReceivedQuantityFromPodReceivedBeforePeriod() {
+    Requisition initiatedRequisition = initiateWithPodReceivedOn(LocalDate.of(2026, 10, 23));
+
+    assertNull(initiatedRequisition.getRequisitionLineItems().get(0)
+        .getTotalReceivedQuantity());
+  }
+
+  @Test
+  public void shouldSetTotalReceivedQuantityFromPodReceivedInPeriod() {
+    Requisition initiatedRequisition = initiateWithPodReceivedOn(LocalDate.of(2026, 11, 3));
+
+    assertEquals(Integer.valueOf(150), initiatedRequisition.getRequisitionLineItems().get(0)
+        .getTotalReceivedQuantity());
+  }
+
+  private Requisition initiateWithPodReceivedOn(LocalDate receivedDate) {
+    prepareForTestInitiate(SETTING);
+    when(periodService.findPreviousPeriods(any(UUID.class), eq(SETTING - 1)))
+        .thenReturn(singletonList(new ProcessingPeriodDto()));
+    mockPreviousRequisition();
+    final ApproveProductsAggregator aggregator = mockApprovedProduct(
+        new UUID[]{PRODUCT_ID}, new boolean[]{true});
+
+    processingPeriod.setStartDate(LocalDate.of(2026, 11, 1));
+    processingPeriod.setEndDate(LocalDate.of(2026, 11, 30));
+
+    ProofOfDeliveryLineItemDto podLine = ProofOfDeliveryLineItemDto.builder()
+        .orderable(new ObjectReferenceDtoDataBuilder().withId(PRODUCT_ID).buildAsDto())
+        .quantityAccepted(150)
+        .build();
+    when(proofOfDeliveryService.get(previousRequisition)).thenReturn(new ProofOfDeliveryDto(
+        new ObjectReferenceDtoDataBuilder().buildAsDto(), ProofOfDeliveryStatus.CONFIRMED,
+        singletonList(podLine), "someone", "human", receivedDate));
+
+    return requisitionService.initiate(
+        program, facility, processingPeriod, false,
+        stockAdjustmentReasons, requisitionTemplate, aggregator);
   }
 
   @Test

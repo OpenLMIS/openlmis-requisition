@@ -300,7 +300,7 @@ public class RequisitionService {
     ProofOfDeliveryDto pod = null;
 
     if (!emergency && !isEmpty(previousRequisitions)) {
-      pod = proofOfDeliveryService.get(previousRequisitions.get(0));
+      pod = getPodReceivedInPeriod(previousRequisitions.get(0), period);
     }
 
     profiler.start("INITIATE");
@@ -324,6 +324,18 @@ public class RequisitionService {
 
     profiler.stop().log();
     return requisition;
+  }
+
+  private ProofOfDeliveryDto getPodReceivedInPeriod(Requisition previousRequisition,
+      ProcessingPeriodDto period) {
+    ProofOfDeliveryDto pod = proofOfDeliveryService.get(previousRequisition);
+    LocalDate receivedDate = null == pod ? null : pod.getReceivedDate();
+
+    return null != receivedDate
+        && !receivedDate.isBefore(period.getStartDate())
+        && !receivedDate.isAfter(period.getEndDate())
+        ? pod
+        : null;
   }
 
   /**
