@@ -1302,6 +1302,31 @@ public class RequisitionServiceTest {
     }
   }
 
+  @Test
+  public void shouldReleaseRequisitionWithoutOrderIfNothingToOrder() {
+    // given
+    List<ReleasableRequisitionDto> requisitions = setUpReleaseRequisitionsAsOrder(1,
+        APPROVED);
+    Requisition requisition = requisitionRepository
+        .findById(requisitions.get(0).getRequisitionId()).get();
+    requisition.getRequisitionLineItems().get(0).setPacksToShip(0L);
+    List<FacilityDto> facilities = requisitions.stream()
+        .map(r -> facilityReferenceDataService.findOne(r.getSupplyingDepotId()))
+        .collect(toList());
+
+    when(fulfillmentFacilitiesReferenceDataService.getFulfillmentFacilities(user.getId(),
+        convertToOrderRight.getId())).thenReturn(facilities);
+    when(requisitionForConvertBuilder.getAvailableSupplyingDepots(any(UUID.class)))
+        .thenReturn(facilities);
+
+    // when
+    requisitionService.convertToOrder(requisitions, user);
+
+    // then
+    assertEquals(RELEASED_WITHOUT_ORDER, requisition.getStatus());
+    verify(orderDtoBuilder, never()).build(any(Requisition.class), any(UserDto.class));
+  }
+
   @Test(expected = ValidationMessageException.class)
   public void shouldNotReleaseRequisitionsAsOrderIfSupplyingDepotsNotProvided() {
     // given
@@ -1796,7 +1821,8 @@ public class RequisitionServiceTest {
       requisition.setId(UUID.randomUUID());
       requisition.setSupervisoryNodeId(UUID.randomUUID());
       requisition.setSupplyingFacilityId(facility.getId());
-      requisition.setRequisitionLineItems(Lists.newArrayList());
+      requisition.setRequisitionLineItems(
+          Lists.newArrayList(new RequisitionLineItemDataBuilder().build()));
       requisition.setTemplate(requisitionTemplate);
 
       when(requisitionRepository.findById(requisition.getId()))
