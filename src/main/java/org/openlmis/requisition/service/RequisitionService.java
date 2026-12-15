@@ -737,7 +737,9 @@ public class RequisitionService {
     List<OrderDto> orders = buildOrders(releasedRequisitions, user);
 
     profiler.start("CREATE_ORDER_IN_FULFILLMENT");
-    orderFulfillmentService.create(orders);
+    if (!orders.isEmpty()) {
+      orderFulfillmentService.create(orders);
+    }
 
     profiler.stop().log();
     return releasedRequisitions;

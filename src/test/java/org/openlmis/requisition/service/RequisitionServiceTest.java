@@ -1325,6 +1325,7 @@ public class RequisitionServiceTest {
     // then
     assertEquals(RELEASED_WITHOUT_ORDER, requisition.getStatus());
     verify(orderDtoBuilder, never()).build(any(Requisition.class), any(UserDto.class));
+    verify(orderFulfillmentService, never()).create(any(List.class));
   }
 
   @Test(expected = ValidationMessageException.class)
