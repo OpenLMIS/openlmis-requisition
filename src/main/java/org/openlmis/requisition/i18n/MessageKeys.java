@@ -239,6 +239,8 @@ public abstract class MessageKeys {
       + ".authentication.userCanNotBeFound";
   public static final String ERROR_RIGHT_NOT_FOUND = ERROR_PREFIX
       + ".authentication.rightCanNotBeFound";
+  public static final String ERROR_USER_TOKEN_REQUIRED = ERROR_PREFIX
+      + ".authentication.userTokenRequired";
   public static final String ERROR_NO_FOLLOWING_PERMISSION = ERROR_PREFIX
       + ".authorization.noFollowingPermission";
   public static final String ERROR_NO_FOLLOWING_PERMISSION_FOR_REQUISITION_UPDATE = ERROR_PREFIX
