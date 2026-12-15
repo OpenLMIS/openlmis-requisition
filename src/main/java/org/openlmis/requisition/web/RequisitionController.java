@@ -27,7 +27,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import org.openlmis.requisition.domain.RequisitionStatsData;
-import org.openlmis.requisition.domain.RequisitionTemplate;
 import org.openlmis.requisition.domain.requisition.Requisition;
 import org.openlmis.requisition.domain.requisition.RequisitionStatus;
 import org.openlmis.requisition.dto.ApprovedProductDto;
@@ -274,8 +273,9 @@ public class RequisitionController extends BaseRequisitionController {
       HttpServletResponse response) {
     Profiler profiler = getProfiler("UPDATE_REQUISITION", requisitionId, requisitionDto);
 
+    // The response lists every available product in full, so the save fetches them all.
     UpdatePreparationResult result = doUpdatePreparation(requisitionId, requisitionDto,
-        request, override, profiler);
+        request, override, profiler, Requisition::getAllOrderables);
 
     Requisition requisitionToUpdate = result.getRequisitionToUpdate();
 
@@ -477,10 +477,7 @@ public class RequisitionController extends BaseRequisitionController {
     doApprove(requisition, approveParams);
 
     BasicRequisitionDto requisitionDto = buildBasicDto(profiler, requisition);
-    RequisitionTemplate requisitionTemplate = requisition.getTemplate();
-    if (!requisitionTemplate.isPopulateStockOnHandFromStockCards()
-        && !requisitionTemplate.isPatientsTabEnabled()
-        && isTransferStockDataFromRequisitionToStockManagementEnabled) {
+    if (isTransferStockDataFromRequisitionToStockManagementEnabled) {
       submitStockEvent(requisition, user.getId(), orderables);
     }
 
