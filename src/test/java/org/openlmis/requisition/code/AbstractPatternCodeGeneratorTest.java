@@ -133,6 +133,13 @@ public class AbstractPatternCodeGeneratorTest {
   }
 
   @Test
+  public void shouldFailOnDateFormatTooNarrowForSomeDates() {
+    assertThatThrownBy(() -> generator("{date:DDMMyyyy}-{seq}", ""))
+        .isInstanceOf(CodeGenerationException.class)
+        .hasMessageContaining("Invalid date format 'DDMMyyyy'");
+  }
+
+  @Test
   public void shouldFailOnMalformedToken() {
     assertThatThrownBy(() -> generator("{date:yyyy-{seq}", ""))
         .isInstanceOf(CodeGenerationException.class)

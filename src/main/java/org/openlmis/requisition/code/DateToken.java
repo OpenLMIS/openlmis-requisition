@@ -15,8 +15,11 @@
 
 package org.openlmis.requisition.code;
 
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.Function;
 
 /**
@@ -30,6 +33,14 @@ public final class DateToken<T> implements PatternToken<T> {
 
   static final String DEFAULT_FORMAT = "yyyyMMdd";
   private static final String QUOTED_TEXT = "'[^']*'";
+
+  /**
+   * Dates a format is checked against when the pattern is compiled. The last day of a leap year
+   * has the widest day of year, so formats too narrow to print any date fail at startup, not on
+   * the first initiate that hits such a date.
+   */
+  private static final List<LocalDate> PROBE_DATES = Arrays.asList(
+      LocalDate.of(2000, 1, 1), LocalDate.of(2000, 12, 31));
 
   private final String description;
   private final Function<T, LocalDate> dateOf;
@@ -45,8 +56,8 @@ public final class DateToken<T> implements PatternToken<T> {
     DateTimeFormatter formatter;
     try {
       formatter = DateTimeFormatter.ofPattern(format);
-      formatter.format(LocalDate.of(2000, 1, 1));
-    } catch (IllegalArgumentException | java.time.DateTimeException ex) {
+      PROBE_DATES.forEach(formatter::format);
+    } catch (IllegalArgumentException | DateTimeException ex) {
       throw new CodeGenerationException(
           "Invalid date format '" + format + "' for " + description, ex);
     }
@@ -77,6 +88,11 @@ public final class DateToken<T> implements PatternToken<T> {
       throw new CodeGenerationException(
           "Code pattern requires " + description + " but it is not set");
     }
-    return date.format(formatter);
+    try {
+      return date.format(formatter);
+    } catch (DateTimeException ex) {
+      throw new CodeGenerationException(
+          "Cannot render " + description + " " + date + ": " + ex.getMessage(), ex);
+    }
   }
 }
