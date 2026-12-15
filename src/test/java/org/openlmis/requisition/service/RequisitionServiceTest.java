@@ -930,6 +930,14 @@ public class RequisitionServiceTest {
         .getTotalReceivedQuantity());
   }
 
+  @Test
+  public void shouldSetTotalReceivedQuantityFromPodReceivedAfterPeriod() {
+    Requisition initiatedRequisition = initiateWithPodReceivedOn(LocalDate.of(2026, 12, 2));
+
+    assertEquals(Integer.valueOf(150), initiatedRequisition.getRequisitionLineItems().get(0)
+        .getTotalReceivedQuantity());
+  }
+
   private Requisition initiateWithPodReceivedOn(LocalDate receivedDate) {
     prepareForTestInitiate(SETTING);
     when(periodService.findPreviousPeriods(any(UUID.class), eq(SETTING - 1)))
