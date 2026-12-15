@@ -20,13 +20,15 @@ import org.hibernate.boot.spi.MetadataBuilderContributor;
 import org.hibernate.dialect.function.SQLFunctionTemplate;
 import org.hibernate.type.BooleanType;
 
-// Avoids the Postgres bind-parameter limit when a user has many permissions
+// Array parameters avoid the Postgres bind-parameter limit when a user has many permissions.
+// IN (SELECT unnest(...)) is hash-probed under generic plans too, where = ANY(param) compares
+// each row with every array element.
 public class CustomHibernateContributor implements MetadataBuilderContributor {
 
   @Override
   public void contribute(MetadataBuilder metadataBuilder) {
     metadataBuilder.applySqlFunction("text_any",
-        new SQLFunctionTemplate(BooleanType.INSTANCE, "?1 = ANY(?2)"));
+        new SQLFunctionTemplate(BooleanType.INSTANCE, "?1 IN (SELECT unnest(?2))"));
 
     metadataBuilder.applySqlFunction("uuid_pair_any",
         new SQLFunctionTemplate(BooleanType.INSTANCE,
