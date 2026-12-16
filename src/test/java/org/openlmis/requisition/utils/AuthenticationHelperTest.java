@@ -36,6 +36,7 @@ import org.openlmis.requisition.exception.AuthenticationMessageException;
 import org.openlmis.requisition.service.referencedata.RightReferenceDataService;
 import org.openlmis.requisition.service.referencedata.UserReferenceDataService;
 import org.openlmis.requisition.testutils.DtoGenerator;
+import org.openlmis.requisition.web.PermissionMessageException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -54,9 +55,11 @@ public class AuthenticationHelperTest {
 
   private UUID userId = UUID.randomUUID();
 
+  private Authentication authentication;
+
   @Before
   public void setUp() {
-    Authentication authentication = mock(Authentication.class);
+    authentication = mock(Authentication.class);
     when(authentication.getPrincipal()).thenReturn(userId);
 
     SecurityContext securityContext = mock(SecurityContext.class);
@@ -82,6 +85,15 @@ public class AuthenticationHelperTest {
   public void shouldThrowExceptionIfUserDoesNotExist() {
     // given
     when(userReferenceDataService.findOne(any(UUID.class))).thenReturn(null);
+
+    // when
+    authenticationHelper.getCurrentUser();
+  }
+
+  @Test(expected = PermissionMessageException.class)
+  public void shouldThrowPermissionExceptionForServiceToken() {
+    // given
+    when(authentication.getPrincipal()).thenReturn("trusted-client");
 
     // when
     authenticationHelper.getCurrentUser();
