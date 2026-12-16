@@ -196,7 +196,7 @@ rendered by the pattern, otherwise different counters would produce the same cod
 |---|---|
 | `facility` | `{facilityCode}` |
 | `program` | `{programCode}` |
-| `period` | `{periodName}`, or `{periodStart}` / `{periodEnd}` with year and month |
+| `period` | `{periodName}`, or `{periodStart}` / `{periodEnd}` with year and month. If periods are shorter than a month, include the day too, otherwise two periods in the same month produce the same code |
 | `emergency` | `{emergency}` with two different values |
 | `year` | `{date}` with a year |
 | `month` | `{date}` with a month |
