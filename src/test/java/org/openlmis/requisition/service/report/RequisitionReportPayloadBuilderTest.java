@@ -64,10 +64,12 @@ public class RequisitionReportPayloadBuilderTest {
   @Test
   public void shouldFlattenRequisitionIntoPlainValues() {
     RequisitionReportDto reportDto = reportDto();
+    reportDto.getRequisition().setCode("REQ-0001");
 
     Map<String, Object> reportRecord = RequisitionReportPayloadBuilder
         .buildReportRecord(reportDto, DATE_FORMAT, currencyFormat);
 
+    assertEquals("REQ-0001", reportRecord.get("requisitionCode"));
     assertEquals(reportDto.getRequisition().getFacility().getName(),
         reportRecord.get("facilityName"));
     assertEquals(reportDto.getRequisition().getFacility().getCode(),
