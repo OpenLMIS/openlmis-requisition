@@ -57,6 +57,7 @@ public final class RequisitionReportPayloadBuilder {
     UUID programId = requisition.getProgram().getId();
 
     Map<String, Object> reportRecord = new HashMap<>();
+    reportRecord.put("requisitionCode", requisition.getCode());
     reportRecord.put("facilityName", requisition.getFacility().getName());
     reportRecord.put("facilityCode", requisition.getFacility().getCode());
     reportRecord.put("facilityTypeName", requisition.getFacility().getType().getName());
