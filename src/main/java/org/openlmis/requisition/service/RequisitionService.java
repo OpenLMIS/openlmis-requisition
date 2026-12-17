@@ -602,7 +602,11 @@ public class RequisitionService {
               .orElseThrow(() -> new ContentNotFoundMessageException(ERROR_REQUISITION_NOT_FOUND,
                       requisitionId));
       isEligibleForConvertToOrder(loadedRequisition).throwExceptionIfHasErrors();
-      loadedRequisition.release(authenticationHelper.getCurrentUser().getId());
+      if (hasQuantityToOrder(loadedRequisition)) {
+        loadedRequisition.release(authenticationHelper.getCurrentUser().getId());
+      } else {
+        loadedRequisition.releaseWithoutOrder(authenticationHelper.getCurrentUser().getId());
+      }
 
       UUID facilityId = convertToOrderDto.getSupplyingDepotId();
       Set<UUID> validFacilities = requisitionForConvertBuilder
@@ -748,7 +752,9 @@ public class RequisitionService {
     List<OrderDto> orders = buildOrders(releasedRequisitions, user);
 
     profiler.start("CREATE_ORDER_IN_FULFILLMENT");
-    orderFulfillmentService.create(orders);
+    if (!orders.isEmpty()) {
+      orderFulfillmentService.create(orders);
+    }
 
     profiler.stop().log();
     return releasedRequisitions;
@@ -761,7 +767,9 @@ public class RequisitionService {
   public List<OrderDto> buildOrders(List<Requisition> releasedRequisitions, UserDto user) {
     List<OrderDto> orders = new ArrayList<>();
     for (Requisition requisition : releasedRequisitions) {
-      orders.add(orderDtoBuilder.build(requisition, user));
+      if (requisition.getStatus() == RequisitionStatus.RELEASED) {
+        orders.add(orderDtoBuilder.build(requisition, user));
+      }
 
       requisitionRepository.save(requisition);
       requisitionStatusProcessor.statusChange(requisition, LocaleContextHolder.getLocale());
@@ -946,6 +954,12 @@ public class RequisitionService {
               ERROR_REQUISITION_MUST_BE_APPROVED, requisition.getId());
     }
     return ValidationResult.success();
+  }
+
+  private boolean hasQuantityToOrder(Requisition requisition) {
+    return requisition.getRequisitionLineItems().stream()
+            .filter(line -> !line.isLineSkipped())
+            .anyMatch(line -> line.getPacksToShip() != null && line.getPacksToShip() > 0);
   }
 
   private boolean approvedQtyColumnEnabled(Requisition requisition) {

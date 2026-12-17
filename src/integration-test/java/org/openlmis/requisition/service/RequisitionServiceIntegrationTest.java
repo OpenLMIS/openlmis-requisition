@@ -39,6 +39,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.junit.WireMockRule;
+import com.google.common.collect.Lists;
 import com.jayway.restassured.RestAssured;
 import com.jayway.restassured.config.ObjectMapperConfig;
 import com.jayway.restassured.config.RestAssuredConfig;
@@ -64,6 +65,7 @@ import org.openlmis.requisition.domain.RequisitionTemplateColumn;
 import org.openlmis.requisition.domain.RequisitionTemplateColumnDataBuilder;
 import org.openlmis.requisition.domain.requisition.Requisition;
 import org.openlmis.requisition.domain.requisition.RequisitionBuilder;
+import org.openlmis.requisition.domain.requisition.RequisitionLineItemDataBuilder;
 import org.openlmis.requisition.domain.requisition.RequisitionStatus;
 import org.openlmis.requisition.dto.FacilityDto;
 import org.openlmis.requisition.dto.OrderDto;
@@ -78,6 +80,7 @@ import org.openlmis.requisition.repository.RequisitionRepository;
 import org.openlmis.requisition.repository.RequisitionTemplateRepository;
 import org.openlmis.requisition.service.fulfillment.OrderFulfillmentService;
 import org.openlmis.requisition.service.referencedata.FacilityReferenceDataService;
+import org.openlmis.requisition.service.referencedata.OrderableReferenceDataService;
 import org.openlmis.requisition.service.referencedata.SupplyLineReferenceDataService;
 import org.openlmis.requisition.service.referencedata.UserFulfillmentFacilitiesReferenceDataService;
 import org.openlmis.requisition.testutils.DtoGenerator;
@@ -136,6 +139,9 @@ public class RequisitionServiceIntegrationTest {
 
   @MockBean
   private OrderFulfillmentService orderFulfillmentService;
+
+  @MockBean
+  private OrderableReferenceDataService orderableReferenceDataService;
 
   @Autowired
   private AvailableRequisitionColumnRepository availableColumnRepository;
@@ -202,6 +208,8 @@ public class RequisitionServiceIntegrationTest {
         any(UUID.class), eq(right.getId()))).willReturn(managedFacilities);
 
     doNothing().when(orderFulfillmentService).create(ordersCaptor.capture());
+    given(orderableReferenceDataService.findByIdentities(any()))
+        .willReturn(Collections.emptyList());
   }
 
   @Test
@@ -325,6 +333,8 @@ public class RequisitionServiceIntegrationTest {
     requisition.setProcessingPeriodId(UUID.randomUUID());
     requisition.setStatus(RequisitionStatus.APPROVED);
     requisition.setSupervisoryNodeId(supervisoryNodeId);
+    requisition.setRequisitionLineItems(Lists.newArrayList(
+        new RequisitionLineItemDataBuilder().withRequisition(requisition).buildAsNew()));
 
     return requisition;
   }
