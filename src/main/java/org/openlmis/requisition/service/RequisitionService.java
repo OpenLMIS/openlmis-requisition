@@ -53,6 +53,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.Pair;
+import org.openlmis.requisition.code.CodeGenerator;
 import org.openlmis.requisition.domain.Rejection;
 import org.openlmis.requisition.domain.RejectionReason;
 import org.openlmis.requisition.domain.RequisitionStatsData;
@@ -192,6 +193,9 @@ public class RequisitionService {
   @Autowired
   private ApprovedProductReferenceDataService approvedProductReferenceDataService;
 
+  @Autowired
+  private CodeGenerator<Requisition> requisitionCodeGenerator;
+
   /**
    * Initiated given requisition if possible.
    *
@@ -300,7 +304,7 @@ public class RequisitionService {
     ProofOfDeliveryDto pod = null;
 
     if (!emergency && !isEmpty(previousRequisitions)) {
-      pod = proofOfDeliveryService.get(previousRequisitions.get(0));
+      pod = getPodReceivedSincePeriodStart(previousRequisitions.get(0), period);
     }
 
     profiler.start("INITIATE");
@@ -319,11 +323,22 @@ public class RequisitionService {
     profiler.start("SET_STOCK_ADJ_REASONS");
     requisition.setStockAdjustmentReasons(stockAdjustmentReasons);
 
+    profiler.start("GENERATE_CODE");
+    requisition.setCode(requisitionCodeGenerator.generate(requisition));
+
     profiler.start("SAVE");
     requisitionRepository.save(requisition);
 
     profiler.stop().log();
     return requisition;
+  }
+
+  private ProofOfDeliveryDto getPodReceivedSincePeriodStart(Requisition previousRequisition,
+      ProcessingPeriodDto period) {
+    ProofOfDeliveryDto pod = proofOfDeliveryService.get(previousRequisition);
+    LocalDate receivedDate = null == pod ? null : pod.getReceivedDate();
+
+    return null != receivedDate && !receivedDate.isBefore(period.getStartDate()) ? pod : null;
   }
 
   /**

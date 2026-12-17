@@ -1,6 +1,9 @@
 8.7.3-SNAPSHOT (WIP)
 ==================
 
+New functionality:
+* [OLMIS-8447](https://openlmis.atlassian.net/browse/OLMIS-8447): Unique code on Requisition entry with code format being configurable.
+
 Improvements:
 * [OLMIS-8387](https://openlmis.atlassian.net/browse/OLMIS-8387): Initiating an emergency requisition no longer fetches stock on hand, beginning balances, stock card range summaries, previous periods and ideal stock amounts. Emergency requisitions start without line items, so this data was never used.
 * [OLMIS-8394](https://openlmis.atlassian.net/browse/OLMIS-8394): Approving and rejecting a requisition check the approver's supervisory roles against the supervisory nodes of the requisition's facility (GET /api/supervisoryNodes?facilityId=) instead of downloading every requisition group with its member facilities (GET /api/requisitionGroups). The role check for requisitions without a supervisory node does the same.
@@ -14,6 +17,7 @@ Bug fixes:
 * [OLMIS-8382](https://openlmis.atlassian.net/browse/OLMIS-8382): A requisition that was rejected with a rejection reason can be deleted. Since 8.3.2 the rejection rows pointed at the requisition's status changes and were not removed with them, so DELETE /api/requisitions/{id} (and the delete of a proceeding requisition on GET /api/requisitions/periodsForInitiate) failed with HTTP 400 on the foreign key constraint fk_status_changes. The rejections are now deleted with their status change. Requisitions stuck this way on existing environments delete without any data change.
 * [OLMIS-8413](https://openlmis.atlassian.net/browse/OLMIS-8413): Batch approval (POST /api/requisitions?approveAll) applies the same supervisory node rule as single approval to each requisition: the approver needs a supervision role at the requisition's supervisory node or at a node whose requisition group contains the facility. Before, the REQUISITION_APPROVE permission string alone was enough, so a home-facility approver, or an approver at a higher node, could approve through the batch endpoint what single approval refused, skipping an approval level. Such a requisition is now reported in requisitionErrors with requisition.error.approve.noPermissionForSupervisoryNode and the rest of the batch is approved. The approver's right and role assignments are fetched once per batch. A facility's supervisory nodes are fetched at most once per batch, and only for a requisition the approver has no role for at its own supervisory node.
 * [OLMIS-8487](https://openlmis.atlassian.net/browse/OLMIS-8487): A requisition with nothing to ship is released without an order, instead of creating an empty order.
+* [OLMIS-8483](https://openlmis.atlassian.net/browse/OLMIS-8483): A new requisition no longer pre-fills Total received quantity from the previous period's proof of delivery if it was received before the requisition's period, so the same delivery is no longer counted in two periods.
 
 8.7.2 / 2026-10-16
 ==================
