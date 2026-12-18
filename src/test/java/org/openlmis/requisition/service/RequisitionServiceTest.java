@@ -56,6 +56,9 @@ import static org.openlmis.requisition.domain.requisition.RequisitionStatus.RELE
 import static org.openlmis.requisition.domain.requisition.RequisitionStatus.SKIPPED;
 import static org.openlmis.requisition.domain.requisition.RequisitionStatus.SUBMITTED;
 import static org.openlmis.requisition.service.PermissionService.ORDERS_EDIT;
+import static org.openlmis.requisition.service.PermissionService.REQUISITION_APPROVE;
+import static org.openlmis.requisition.service.PermissionService.REQUISITION_VIEW;
+import static org.openlmis.requisition.service.PermissionService.STOCK_CARDS_VIEW;
 import static org.openlmis.requisition.utils.Pagination.DEFAULT_PAGE_NUMBER;
 import static org.openlmis.requisition.utils.Pagination.NO_PAGINATION;
 import static org.openlmis.requisition.utils.Pagination.getPage;
@@ -1475,14 +1478,9 @@ public class RequisitionServiceTest {
     given(permissionService.getPermissionStrings(user.getId()))
         .willReturn(permissionStringsHandler);
 
-    List<String> permissionStrings = permissionStringsHandler
-        .get()
-        .stream()
-        .map(PermissionStringDto::toString)
-        .collect(toList());
-
+    // the fixture's only permission string is ORDERS_EDIT, which search does not send
     given(requisitionRepository
-        .searchRequisitions(params, permissionStrings,
+        .searchRequisitions(params, emptyList(),
             singleton(new ImmutablePair<>(program.getId(), supervisoryNode.getId())),
             pageRequest))
         .willReturn(getPage(singletonList(requisition), pageRequest));
@@ -1521,6 +1519,70 @@ public class RequisitionServiceTest {
     assertEquals(
         receivedRequisitions.get(0).getStatus(),
         requisition.getStatus());
+  }
+
+  @Test
+  public void shouldSearchWithRequisitionViewPermissionStringsOnly() {
+    // given
+    final RequisitionSearchParams params = new DefaultRequisitionSearchParams(
+        requisition.getFacilityId(), requisition.getProgramId(),
+        requisition.getProcessingPeriodId(), requisition.getSupervisoryNodeId(),
+        null,
+        requisition.getEmergency(), requisition.getCreatedDate().minusDays(2).toLocalDate(),
+        requisition.getCreatedDate().plusDays(2).toLocalDate(),
+        requisition.getModifiedDate().minusDays(2), requisition.getModifiedDate().plusDays(2),
+        EnumSet.of(requisition.getStatus()));
+
+    PermissionStringDto requisitionView = PermissionStringDto
+        .create(REQUISITION_VIEW, facility.getId(), program.getId());
+
+    given(permissionService.getPermissionStrings(user.getId()))
+        .willReturn(permissionStringsHandler);
+    given(permissionStringsHandler.get()).willReturn(Sets.newHashSet(
+        requisitionView,
+        PermissionStringDto.create(REQUISITION_APPROVE, facility.getId(), program.getId()),
+        PermissionStringDto.create(STOCK_CARDS_VIEW, facility.getId(), program.getId()),
+        PermissionStringDto.create(ORDERS_EDIT, facility.getId(), null)));
+
+    given(requisitionRepository.searchRequisitions(any(RequisitionSearchParams.class),
+        any(), any(), any(Pageable.class)))
+        .willReturn(getPage(singletonList(requisition), pageRequest));
+
+    // when
+    requisitionService.searchRequisitions(params, pageRequest);
+
+    // then
+    verify(requisitionRepository).searchRequisitions(params,
+        singletonList(requisitionView.toString()),
+        singleton(new ImmutablePair<>(program.getId(), supervisoryNode.getId())),
+        pageRequest);
+  }
+
+  @Test
+  public void shouldReturnEmptyPageWithoutQueryWhenUserHasNoRequisitionViewAndNoPairs() {
+    // given
+    final RequisitionSearchParams params = new DefaultRequisitionSearchParams(
+        requisition.getFacilityId(), requisition.getProgramId(),
+        requisition.getProcessingPeriodId(), requisition.getSupervisoryNodeId(),
+        null,
+        requisition.getEmergency(), requisition.getCreatedDate().minusDays(2).toLocalDate(),
+        requisition.getCreatedDate().plusDays(2).toLocalDate(),
+        requisition.getModifiedDate().minusDays(2), requisition.getModifiedDate().plusDays(2),
+        EnumSet.of(requisition.getStatus()));
+
+    given(permissionStringsHandler.get()).willReturn(Sets.newHashSet(
+        PermissionStringDto.create(ORDERS_EDIT, facility.getId(), program.getId())));
+
+    user.setRoleAssignments(Sets.newHashSet());
+
+    // when
+    Page<Requisition> receivedRequisitions = requisitionService
+        .searchRequisitions(params, pageRequest);
+
+    // then
+    assertEquals(0, receivedRequisitions.getTotalElements());
+    verify(requisitionRepository, never()).searchRequisitions(
+        any(RequisitionSearchParams.class), any(), any(), any(Pageable.class));
   }
 
   @Test
