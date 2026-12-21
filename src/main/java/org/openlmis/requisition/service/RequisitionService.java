@@ -36,6 +36,7 @@ import static org.openlmis.requisition.i18n.MessageKeys.ERROR_REQUISITION_NOT_FO
 import static org.openlmis.requisition.i18n.MessageKeys.ERROR_REQUISITION_WAS_SPLIT;
 import static org.openlmis.requisition.i18n.MessageKeys.ERROR_VALIDATION_CANNOT_CONVERT_WITHOUT_APPROVED_QTY;
 import static org.openlmis.requisition.service.PermissionService.ORDERS_EDIT;
+import static org.openlmis.requisition.service.PermissionService.REQUISITION_VIEW;
 
 import com.google.common.collect.Sets;
 import java.time.LocalDate;
@@ -417,6 +418,7 @@ public class RequisitionService {
 
       permissionStrings = handler.get()
               .stream()
+              .filter(permission -> REQUISITION_VIEW.equals(permission.getRightName()))
               .map(PermissionStringDto::toString)
               .collect(toList());
 
