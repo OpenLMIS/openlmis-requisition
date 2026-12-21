@@ -2,7 +2,7 @@
 ==================
 
 New functionality:
-* [OLMIS-8447](https://openlmis.atlassian.net/browse/OLMIS-8447): Unique code on Requisition entry with code format being configurable.
+* [OLMIS-8447](https://openlmis.atlassian.net/browse/OLMIS-8447): Unique code on Requisition entry with code format being configurable. The printed requisition shows it in the header.
 
 Improvements:
 * [OLMIS-8387](https://openlmis.atlassian.net/browse/OLMIS-8387): Initiating an emergency requisition no longer fetches stock on hand, beginning balances, stock card range summaries, previous periods and ideal stock amounts. Emergency requisitions start without line items, so this data was never used.

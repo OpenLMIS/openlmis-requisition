@@ -35,6 +35,7 @@
 	<field name="fullSupply" class="java.util.List">
 		<fieldDescription><![CDATA[fullSupply]]></fieldDescription>
 	</field>
+	<field name="requisitionCode" class="java.lang.String"/>
 	<field name="facilityName" class="java.lang.String"/>
 	<field name="facilityCode" class="java.lang.String"/>
 	<field name="facilityTypeName" class="java.lang.String"/>
@@ -67,85 +68,94 @@
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{headerTemplate}]]></subreportExpression>
 			</subreport>
-			<textField isStretchWithOverflow="true">
-				<reportElement x="20" y="100" width="909" height="20" uuid="8b895ad8-e565-41e4-87f4-fe70fea7b9f1"/>
-				<textElement verticalAlignment="Middle">
-					<font size="14" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA[msg($R{report.header.reportAndRequisitionFor}, $F{programName}, $F{facilityTypeName})]]></textFieldExpression>
-			</textField>
-			<rectangle>
-				<reportElement mode="Opaque" stretchType="RelativeToBandHeight" x="10" y="125" width="1142" height="55" backcolor="#C0C0C0" uuid="65fe1d4d-8334-48d2-b383-ee533c8d5742"/>
-				<graphicElement>
-					<pen lineWidth="0.0"/>
-				</graphicElement>
-			</rectangle>
-																											<textField isStretchWithOverflow="true">
-				<reportElement x="20" y="135" width="283" height="10" uuid="9ff435e1-2db7-4309-8a64-0111b0a6decb">
-					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
-				</reportElement>
-				<textElement>
-					<font size="12" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.facility}, "   " + $F{facilityName})]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true">
-				<reportElement positionType="Float" x="20" y="155" width="283" height="10" uuid="7e9768e7-2cc9-4f1b-814f-865b39566a13"/>
-				<textElement>
-					<font size="12" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.facilityCode}, "   " + $F{facilityCode})]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true">
-				<reportElement x="313" y="135" width="282" height="10" uuid="bfb9d50e-e0e4-46cc-aa4a-ea1a0f52b906">
-					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
-				</reportElement>
-				<textElement>
-					<font size="12" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.program}, "   " + $F{programName})]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true">
-				<reportElement positionType="Float" x="313" y="155" width="282" height="10" uuid="4b3a6dad-2836-4ee3-bc07-2a1da8e16314">
-					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
-				</reportElement>
-				<textElement>
-					<font size="12" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.zone}, "   " + $F{zoneName})]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true">
-				<reportElement x="605" y="135" width="345" height="10" uuid="f01ca8e1-24ca-4e6e-8ae5-148769220580"/>
-				<textElement>
-					<font size="12" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.creationDate}, "   " + $F{initiatedDate})]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true">
-				<reportElement positionType="Float" x="605" y="155" width="345" height="10" uuid="8195bd81-f503-402c-99fd-79861348d2ec">
-					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
-				</reportElement>
-				<textElement>
-					<font size="12" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.reportingPeriod}, "   " + $F{reportingPeriod})]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true">
-				<reportElement x="960" y="135" width="185" height="10" uuid="150c310a-e719-4dfa-a6d3-000dd5f634ac">
-					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
-				</reportElement>
-				<textElement>
-					<font size="12" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.type}, "   " + ($F{emergency} ? $R{report.value.emergency} : $R{report.value.regular}))]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true">
-				<reportElement positionType="Float" x="960" y="155" width="185" height="10" uuid="5a51fb8c-f965-48ea-9f59-7a04b8ea4688"/>
-				<textElement>
-					<font size="12" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.status}, "   " + (str("report.value.status." + $F{status}.toLowerCase()) == null || str("report.value.status." + $F{status}.toLowerCase()).isEmpty() ? $F{status} : str("report.value.status." + $F{status}.toLowerCase())))]]></textFieldExpression>
-			</textField>
+			<frame>
+				<reportElement positionType="Float" x="10" y="100" width="1142" height="20" uuid="5b7c1f0e-92d4-4c3a-8e61-0f4d2a9b7e13"/>
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="ContainerHeight" x="10" y="0" width="680" height="20" uuid="8b895ad8-e565-41e4-87f4-fe70fea7b9f1"/>
+					<textElement verticalAlignment="Bottom">
+						<font size="14" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[msg($R{report.header.reportAndRequisitionFor}, $F{programName}, $F{facilityTypeName})]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="ContainerHeight" x="700" y="0" width="435" height="20" uuid="c0a5f3d2-6b1e-4f0e-9d57-3e8b7a41c926">
+						<printWhenExpression><![CDATA[$F{requisitionCode} != null]]></printWhenExpression>
+					</reportElement>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="12" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.requisitionCode}, $F{requisitionCode})]]></textFieldExpression>
+				</textField>
+			</frame>
+			<frame>
+				<reportElement positionType="Float" mode="Opaque" x="10" y="125" width="1142" height="43" backcolor="#C0C0C0" uuid="65fe1d4d-8334-48d2-b383-ee533c8d5742"/>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="10" y="10" width="283" height="10" uuid="9ff435e1-2db7-4309-8a64-0111b0a6decb">
+						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+					</reportElement>
+					<textElement>
+						<font size="12" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.facility}, "   " + $F{facilityName})]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement positionType="Float" x="10" y="30" width="283" height="10" uuid="7e9768e7-2cc9-4f1b-814f-865b39566a13"/>
+					<textElement>
+						<font size="12" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.facilityCode}, "   " + $F{facilityCode})]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="303" y="10" width="282" height="10" uuid="bfb9d50e-e0e4-46cc-aa4a-ea1a0f52b906">
+						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+					</reportElement>
+					<textElement>
+						<font size="12" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.program}, "   " + $F{programName})]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement positionType="Float" x="303" y="30" width="282" height="10" uuid="4b3a6dad-2836-4ee3-bc07-2a1da8e16314">
+						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+					</reportElement>
+					<textElement>
+						<font size="12" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.zone}, "   " + $F{zoneName})]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="595" y="10" width="345" height="10" uuid="f01ca8e1-24ca-4e6e-8ae5-148769220580"/>
+					<textElement>
+						<font size="12" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.creationDate}, "   " + $F{initiatedDate})]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement positionType="Float" x="595" y="30" width="345" height="10" uuid="8195bd81-f503-402c-99fd-79861348d2ec">
+						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+					</reportElement>
+					<textElement>
+						<font size="12" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.reportingPeriod}, "   " + $F{reportingPeriod})]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="950" y="10" width="185" height="10" uuid="150c310a-e719-4dfa-a6d3-000dd5f634ac">
+						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+					</reportElement>
+					<textElement>
+						<font size="12" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.type}, "   " + ($F{emergency} ? $R{report.value.emergency} : $R{report.value.regular}))]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement positionType="Float" x="950" y="30" width="185" height="10" uuid="5a51fb8c-f965-48ea-9f59-7a04b8ea4688"/>
+					<textElement>
+						<font size="12" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[msg($R{report.pattern.labelledValue}, $R{report.header.status}, "   " + (str("report.value.status." + $F{status}.toLowerCase()) == null || str("report.value.status." + $F{status}.toLowerCase()).isEmpty() ? $F{status} : str("report.value.status." + $F{status}.toLowerCase())))]]></textFieldExpression>
+				</textField>
+			</frame>
 		</band>
 	</title>
 	<detail>
